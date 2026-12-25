@@ -1,0 +1,44 @@
+---
+import { ArrowRight, Play } from '@lucide/astro';
+import Layout from '../Layout.astro';
+import Cards from '../Cards.astro';
+import { directory, pages, groups, photo, url } from '../content.js';
+
+export function getStaticPaths() {
+  return pages.map(page => ({params:{slug:page.slug},props:{page}}));
+}
+const {slug,title,summary,image,parent,children} = Astro.props.page;
+const group = groups.find(g => g.slug === slug.split('/')[0]);
+const ancestors = [];
+let ancestor = parent;
+while (ancestor) {
+  const page = pages.find(item => item.slug === ancestor);
+  if (!page) throw new Error(`Missing parent: ${ancestor}`);
+  ancestors.unshift(page);
+  ancestor = page.parent;
+}
+const reports = ['investor-relations/report','investor-relations/affiche','investor-relations/performance'].includes(slug);
+const news = pages.find(page=>page.slug==='information-centre/dynamic');
+---
+<Layout title={title} section={group?.slug} summary={summary}>
+  <section class="banner">
+    <img src={photo(image)} alt=""/>
+    <div class="wrap">
+      <div class="eyebrow crumbs"><a href="/">Home</a>{ancestors.map(item=><a href={url(item.slug)}> / {item.title}</a>)}</div>
+      <h1>{title}<em>.</em></h1>
+    </div>
+  </section>
+  {group && <nav class="subnav wrap" aria-label="Section">
+    {[group,...group.children].map((item,i)=><a aria-current={item.slug===slug?'page':undefined} href={url(item.slug)}>{i?item.title:'Overview'}</a>)}
+  </nav>}
+  <article class="wrap">
+    <p class="intro">{summary}</p>
+    {slug==='about/video' && <button class="watch cta"><Play size={18}/> Play slideshow</button>}
+    {slug==='join/talent-recruitment' && <a class="more" href="/service/contact.html">Group offices <ArrowRight/></a>}
+    {reports && <Cards items={news.children}/>}
+    {slug==='product/piping' && <h2>Pipeline system solutions</h2>}
+    {children && <Cards items={children}/>}
+    {parent && !children && !reports && <a class="more parent-link" href={url(parent)}>Back to {ancestors.at(-1).title} <ArrowRight/></a>}
+    {slug==='website-map' && <div class="map-links">{directory.map(item=><a href={url(item.slug)}>{item.title}</a>)}</div>}
+  </article>
+</Layout>

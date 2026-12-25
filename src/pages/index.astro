@@ -1,0 +1,91 @@
+---
+import Layout from '../Layout.astro';
+import Cards from '../Cards.astro';
+import {ArrowLeft, ArrowRight, Play, Pause, Droplets, House, Leaf, Sun, Boxes, Mouse} from '@lucide/astro';
+import { photo, industries, resources, url } from '../content.js';
+const slides = [
+  ['skyline','LESSO','LESSO Product','Directory','View industries','product'],
+  ['pipes','Pipe Industry','Pipeline System','Solutions','View applications','product/piping'],
+  ['solar','New Energy Industry','Solar Power &','Energy Storage','Explore solar','product/energy'],
+];
+const icons=[Droplets,House,Leaf,Sun,Boxes];
+const sections=['Home','About','Industries','Sustainability','Resources'];
+---
+<Layout>
+  <aside class="rail" aria-label="Page sections">
+    {sections.map((s,i)=><a href={`#${s}`} aria-label={s} aria-current={i===0?'true':undefined}></a>)}
+  </aside>
+  <section id="Home" class="hero" aria-label="Highlights" aria-roledescription="carousel">
+    {slides.map(([image,label,first,last,link,slug],i)=>
+      <div class="slide" inert={i!==0}>
+        <picture>
+          {image!=='solar' && <source media="(max-width: 700px)" srcset={photo(image+'-mobile')}/>}
+          <img src={photo(image)} alt="" fetchpriority={i===0?'high':'low'}/>
+        </picture>
+        <div class="wrap hero-copy">
+          <div class="eyebrow">{label}</div>
+          <h1>{first}<br/>{last}<em>.</em></h1>
+          <div class="cta-row">
+            <a class="cta" href={url(slug)}>{link}<ArrowRight size={20}/></a>
+            <button class="watch"><span class="round"><Play size={16} fill="currentColor"/></span>Slideshow</button>
+          </div>
+        </div>
+      </div>)}
+    <div class="wrap hero-base spread">
+      <div class="controls">
+        <button class="round prev" aria-label="Previous slide"><ArrowLeft size={21}/></button>
+        <button class="round next" aria-label="Next slide"><ArrowRight size={21}/></button>
+        <strong id="number">01</strong>
+        <div class="track"><div></div></div>
+        <span>03</span>
+        <button class="auto" aria-label="Pause slideshow"><Pause size={14} fill="currentColor"/><Play size={14} fill="currentColor"/></button>
+      </div>
+      <a class="scroll" href="#About">Scroll Down <Mouse size={23}/></a>
+    </div>
+  </section>
+  <section id="About" class="about block">
+    <div class="wrap">
+      <div class="eyebrow">About LESSO</div>
+      <h2>From piping systems<br/>to building materials<em>.</em></h2>
+      <p>China LESSO Group (HKEX: 02128) operates across piping, building materials, environmental protection, new energy and trading services.</p>
+      <a class="more" href="/about.html">About the group <ArrowRight/></a>
+    </div>
+  </section>
+  <section id="Industries" class="block">
+    <div class="wrap">
+      <div class="eyebrow">LESSO Group</div>
+      <h2>Industries<em>.</em></h2>
+      <div class="industry-grid">
+        <div class="industry-list">
+          {industries.map((item,i)=>{
+            const Icon=icons[i];
+            return <div class="industry">
+              <button aria-expanded={i===0} aria-controls={'business'+i}><Icon size={28}/>{item.title}<ArrowRight/></button>
+              <div id={'business'+i} hidden={i!==0}>
+                <p>{item.summary}</p>
+                <a class="more" href={url(item.slug)}>Learn more <ArrowRight size={19}/></a>
+              </div>
+            </div>
+          })}
+        </div>
+        <div class="industry-photo">
+          {industries.map((item,i)=><img src={photo(item.image)} alt="" loading="lazy" hidden={i!==0}/>)}
+        </div>
+      </div>
+    </div>
+  </section>
+  <section id="Sustainability" class="green block">
+    <div class="wrap">
+      <div class="eyebrow">Sustainability</div>
+      <h2>LESSO sustainability<br/>reports<em>.</em></h2>
+      <p>Explore selected figures from the group’s sustainability reporting, including solar generation and community contributions.</p>
+      <a class="cta" href="/sustainability/overview-report.html">Report highlights <ArrowRight size={19}/></a>
+    </div>
+  </section>
+  <section id="Resources" class="block wrap">
+    <div class="eyebrow">LESSO Group</div>
+    <h2>Group resources<em>.</em></h2>
+    <Cards items={resources.filter(item=>['Newsroom','Investors','Careers'].includes(item.title))}/>
+  </section>
+</Layout>
+<script src="../home.js"></script>

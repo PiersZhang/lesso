@@ -1,0 +1,19 @@
+---
+import { ArrowUpRight } from '@lucide/astro';
+import { photo, url } from './content.js';
+const {items, filter=false} = Astro.props;
+---
+<div class="collection">
+  {filter && <div class="filters">
+    {['All',...new Set(items.map(item=>item.category))].map((name,i)=>
+      <button data-filter={name} aria-pressed={i===0}>{name}</button>)}
+  </div>}
+  <div class="cards">
+    {items.map(item=><a href={url(item.slug)} data-category={item.category}>
+      <div><img loading="lazy" src={photo(item.image)} alt=""/></div>
+      {item.category && <small>{item.date && `${item.date}  /  `}{item.category}</small>}
+      <h3>{item.title}<ArrowUpRight/></h3>
+      {item.category && !item.date && <p>{item.summary}</p>}
+    </a>)}
+  </div>
+</div>

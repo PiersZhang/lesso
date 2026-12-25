@@ -1,0 +1,79 @@
+---
+import '@fontsource-variable/inter';
+import './style.css';
+import { ArrowUp, ArrowUpRight, ChevronDown, Globe, Menu, Search, X } from '@lucide/astro';
+import { groups, resources, directory, url } from './content.js';
+const {title, section, summary} = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>{title ? `${title} | LESSO` : 'LESSO | Product Directory'}</title>
+    <meta name="description" content={summary || 'An independent guide to LESSO industries, piping applications and group information.'} />
+    <link rel="icon" href="/mark.png" />
+  </head>
+  <body id="top">
+    <header>
+      <a class="brand" href="/">LESSO</a>
+      <nav id="main-nav" aria-label="Main navigation">
+        {groups.map(group => <div class="nav-group">
+          <a href={url(group.slug)} aria-current={group.slug===section?'true':undefined}>{group.title}</a>
+          <button aria-label={`Toggle ${group.title}`} aria-expanded="false"><ChevronDown size={18}/></button>
+          <div class="drop">
+            {group.children.map(item=><a href={url(item.slug)}>{item.title}<ArrowUpRight size={15}/></a>)}
+          </div>
+        </div>)}
+      </nav>
+      <div class="actions">
+        <button class="open-search" aria-label="Search site"><Search size={22}/></button>
+        <span></span>
+        <button class="regions" aria-label="Browse directory"><Globe size={21}/> Directory <ChevronDown size={15}/></button>
+        <button class="hamburger" aria-label="Main menu" aria-controls="main-nav" aria-expanded="false"><Menu/><X/></button>
+      </div>
+    </header>
+    <main><slot/></main>
+    <footer>
+      <div class="wrap">
+        <div class="spread">
+          <a class="brand" href="/">LESSO</a>
+          <a href="#top" class="round" aria-label="Back to top"><ArrowUp/></a>
+        </div>
+        <div class="footer-links">
+          {groups.map(group=><div>
+            <a href={url(group.slug)}>{group.title}</a>
+            {group.children.map(item=><a href={url(item.slug)}>{item.title}</a>)}
+          </div>)}
+        </div>
+        <div class="legal">
+          <a href="/website-map.html">Site Map</a><a href="/cookie-policy.html">Privacy & Cookies</a>
+          <a href="/images/sources.txt">Photo Credits</a>
+        </div>
+      </div>
+    </footer>
+    <dialog id="search" aria-label="Site search">
+      <button class="close" aria-label="Close"><X/></button>
+      <h2>Search LESSO resources</h2>
+      <input type="search" aria-label="Search pages" placeholder="Search products, news and more" />
+      <div class="results">
+        {directory.map(p=><a data-search={`${p.title} ${p.summary || ''}`.toLowerCase()} href={url(p.slug)}>{p.title}<ArrowUpRight size={18}/></a>)}
+        <p hidden>No matches. Try another keyword.</p>
+      </div>
+    </dialog>
+    <dialog id="regions" aria-label="Directory">
+      <button class="close" aria-label="Close"><X/></button>
+      <h2>Browse directory</h2>
+      <div class="results">
+        {resources.map(item=><a href={url(item.slug)}>{item.title}<ArrowUpRight size={18}/></a>)}
+      </div>
+    </dialog>
+    <dialog id="film" aria-label="Illustrative slideshow">
+      <button class="close round" aria-label="Close film"><X/></button>
+      <video controls playsinline preload="none" src="/group.mp4" aria-label="Silent film of city, workshop, research and energy sites"></video>
+      <p>Illustrative images only. Not footage of LESSO products or facilities.</p>
+      <p role="alert" hidden>Playback could not start. Try the video controls or <a href="/group.mp4" download><u>download the film</u></a>.</p>
+    </dialog>
+    <script src="./site.js"></script>
+  </body>
+</html>
